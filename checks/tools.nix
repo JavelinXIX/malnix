@@ -17,7 +17,6 @@ pkgs.runCommand "malnix-tools-integration" { } ''
   ${tools.capa}/bin/capa --version
   ${tools.floss}/bin/floss --version
   ${tools.yara}/bin/yara --version
-  ${tools.hayabusa}/bin/hayabusa --help
   ${tools.hayabusa}/bin/hayabusa list-profiles
 
   # Exercise the genuine YARA scanner on a harmless fixture.

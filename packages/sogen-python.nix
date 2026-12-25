@@ -15,7 +15,21 @@ let
       abi = "cp310";
     };
     nativeBuildInputs = [ legacyPkgs.autoPatchelfHook ];
-    buildInputs = [ legacyPkgs.stdenv.cc.cc.lib ];
+    buildInputs = [ legacyPkgs.stdenv.cc.cc.lib ] ++ pkgs.lib.optionals (pname == "sogen") (
+      map pkgs.lib.getLib (with legacyPkgs; [
+        openxr-loader vulkan-loader dbus udev liburing libglvnd
+        alsa-lib libjack2 pipewire libpulseaudio sndio
+        libXtst libXScrnSaver libXrandr libXfixes libXi libXcursor libXext libX11
+        libdrm libdecor libxkbcommon wayland
+      ])
+    );
+    # The wheel includes SDL and Steam integration that probe these optional
+    # legacy/proprietary drivers at runtime. They are not required for headless analysis.
+    autoPatchelfIgnoreMissingDeps = pkgs.lib.optionals (pname == "sogen") [
+      "libsteam_api.so"
+      "libGLES_CM.so.1"
+      "libsndio.so.7"
+    ];
     dependencies = pkgs.lib.optional (pname == "jpype1") py.packaging;
     doCheck = false;
     pythonImportsCheck = [ (if pname == "jpype1" then "jpype" else pname) ];
