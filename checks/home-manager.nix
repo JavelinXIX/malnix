@@ -19,7 +19,7 @@ let
   };
   enabled = mkConfig { };
   names = [ "detect-it-easy" "pe-bear" "capa" "floss" "yara" "hayabusa" ];
-  optional = [ "sogen" "sogen-python" ];
+  optional = [ "sogen" ];
   withSogen = mkConfig {
     programs.malnix.tools = pkgs.lib.genAttrs optional (_: { enable = true; });
   };

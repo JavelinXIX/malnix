@@ -1,4 +1,4 @@
-{ pkgs, legacyPkgs, flareEmuSrc, pinksawtoothSrc }:
+{ pkgs, flareEmuSrc, pinksawtoothSrc }:
 
 let
   inherit (pkgs) lib;
@@ -85,6 +85,5 @@ let
 in
 {
   inherit mkGhidra flare-emu pinksawtooth-scripts capa-explorer;
-  mkSogenPython = import ./sogen-python.nix { inherit pkgs legacyPkgs ghidra; };
   tools = import ./tools.nix { inherit pkgs; };
 }

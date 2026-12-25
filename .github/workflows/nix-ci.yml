@@ -41,16 +41,12 @@ jobs:
 
 
   sogen:
-    name: Experimental Sogen (${{ matrix.check }})
+    name: Experimental Sogen CLI
     concurrency:
-      group: nix-ci-${{ matrix.check }}-${{ github.ref }}
-      cancel-in-progress: true
+      group: nix-ci-sogen-cli-${{ github.ref }}
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 45
-    strategy:
-      fail-fast: false
-      matrix:
-        check: [sogen-cli, sogen-python]
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
@@ -59,37 +55,4 @@ jobs:
         with:
           extra_nix_config: |
             experimental-features = nix-command flakes
-      - run: nix build .#checks.x86_64-linux.${{ matrix.check }} --print-build-logs --show-trace --no-update-lock-file
-  private-sogen-emu:
-    name: Private sogen-emu (manual, optional)
-    if: github.event_name == 'workflow_dispatch'
-    runs-on: ubuntu-latest
-    timeout-minutes: 45
-    env:
-      HAS_SOGEN_TOKEN: ${{ secrets.SOGEN_EMU_READ_TOKEN != '' }}
-    steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-        if: env.HAS_SOGEN_TOKEN == 'true'
-        with:
-          persist-credentials: false
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-        if: env.HAS_SOGEN_TOKEN == 'true'
-        with:
-          repository: JavelinXIX/sogen-emu
-          ref: e6a4424800ed3161955c2403ba06d16f6cb8467d
-          token: ${{ secrets.SOGEN_EMU_READ_TOKEN }}
-          path: .sogen-emu-src
-          persist-credentials: false
-      - uses: cachix/install-nix-action@3dc140bfc76c49fbd4dd958429132e3746bcb086 # v31
-        if: env.HAS_SOGEN_TOKEN == 'true'
-        with:
-          extra_nix_config: |
-            experimental-features = nix-command flakes
-      - name: Build helper and run its unit tests
-        if: env.HAS_SOGEN_TOKEN == 'true'
-        run: |
-          nix build --impure --expr 'let f = builtins.getFlake (toString ./.); src = builtins.path { path = ./.sogen-emu-src; name = "sogen-emu-source"; filter = path: type: baseNameOf path != ".git"; }; in f.lib.mkSogenEmu "x86_64-linux" src' --print-build-logs
-          ./result/bin/malnix-sogen-python -c 'import sogen_emu'
-      - name: Explain skipped test
-        if: env.HAS_SOGEN_TOKEN != 'true'
-        run: echo "::notice::Set the read-only SOGEN_EMU_READ_TOKEN repository secret to test the private helper."
+      - run: nix build .#checks.x86_64-linux.sogen-cli --print-build-logs --show-trace --no-update-lock-file

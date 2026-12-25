@@ -30,15 +30,6 @@ in
       floss.enable = defaultOn "Install FLARE FLOSS.";
       yara.enable = defaultOn "Install YARA and yarac.";
       sogen.enable = lib.mkEnableOption "the experimental upstream Sogen analyzer CLI";
-      sogen-python.enable = lib.mkEnableOption "the experimental Sogen CPython 3.10/PyGhidra runtime";
-      sogen-emu = {
-        enable = lib.mkEnableOption "the private JavelinXIX/sogen-emu helper";
-        source = lib.mkOption {
-          type = lib.types.nullOr lib.types.path;
-          default = null;
-          description = "Pinned source checkout of JavelinXIX/sogen-emu (requires repository access).";
-        };
-      };
       hayabusa.enable = defaultOn "Install Yamato Security Hayabusa with release rules.";
     };
   };
@@ -47,9 +38,6 @@ in
     assertions = [{
       assertion = supported;
       message = "Malnix currently supports x86_64-linux only.";
-    } {
-      assertion = !cfg.tools.sogen-emu.enable || cfg.tools.sogen-emu.source != null;
-      message = "Set programs.malnix.tools.sogen-emu.source to a pinned source checkout.";
     }];
 
     home.packages = lib.optionals supported (
@@ -62,8 +50,6 @@ in
       ++ lib.concatMap (name:
         lib.optional cfg.tools.${name}.enable packages.tools.${name}
       ) (builtins.attrNames packages.tools)
-      ++ lib.optional (cfg.tools.sogen-python.enable || cfg.tools.sogen-emu.enable)
-        (packages.mkSogenPython { src = if cfg.tools.sogen-emu.enable then cfg.tools.sogen-emu.source else null; })
     );
   };
 }
