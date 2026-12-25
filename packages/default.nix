@@ -85,4 +85,5 @@ let
 in
 {
   inherit mkGhidra flare-emu pinksawtooth-scripts capa-explorer;
+  tools = import ./tools.nix { inherit pkgs; };
 }

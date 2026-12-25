@@ -18,13 +18,22 @@ let
     ];
   };
   enabled = mkConfig { };
-  disabled = mkConfig { programs.malnix.ghidra.enable = false; };
+  names = [ "detect-it-easy" "pe-bear" "capa" "floss" "yara" "hayabusa" ];
+  disabled = mkConfig {
+    programs.malnix.ghidra.enable = false;
+    programs.malnix.tools = pkgs.lib.genAttrs names (_: { enable = false; });
+  };
+  hasTool = config: name: builtins.any
+    (p: (p.outPath or null) == malnix.packages.x86_64-linux.${name}.outPath)
+    config.config.home.packages;
   hasMalnix = config: builtins.any
     (p: pkgs.lib.hasPrefix "malnix-ghidra-" p.name)
     config.config.home.packages;
 in
 assert hasMalnix enabled;
 assert !(hasMalnix disabled);
+assert builtins.all (hasTool enabled) names;
+assert !(builtins.any (hasTool disabled) names);
 {
   enabled = enabled.activationPackage.drvPath;
   disabled = disabled.activationPackage.drvPath;

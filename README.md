@@ -2,13 +2,24 @@
 
 A declarative malware analysis environment powered by Nix and Home Manager.
 
-## Initial scope (v0.1)
+## Included tools
 
 - Ghidra 12.2 (Nixpkgs, with PyGhidra / CPython)
 - [JavelinXIX/flare-emu](https://github.com/JavelinXIX/flare-emu) (Unicorn, PyGhidra backend)
 - [GhidraLib](https://github.com/msm-code/ghidralib) (existing Nixpkgs extension)
 - [Mandiant capa explorer](https://github.com/mandiant/capa/tree/master/capa/ghidra/plugin) and version-matched rules
 - [pinksawtooth/ghidra_scripts](https://github.com/pinksawtooth/ghidra_scripts), including FindCrypt, FLIRT support, structure typing and the bundled API hash database
+
+Standalone tools (all enabled by default):
+
+| Tool | Package output | Source |
+| --- | --- | --- |
+| Detect It Easy | detect-it-easy | Nixpkgs |
+| PE-bear | pe-bear | Nixpkgs |
+| capa | capa | Nixpkgs |
+| FLOSS | floss | Nixpkgs (flare-floss) |
+| YARA | yara | Nixpkgs |
+| Hayabusa | hayabusa | Yamato Security's pinned Linux MUSL release (not the unrelated Nixpkgs package) |
 
 **Only pinksawtooth's FindCrypt is included.** The separate Nixpkgs FindCrypt extension is intentionally not installed.
 
@@ -43,6 +54,14 @@ programs.malnix = {
     capa-explorer.enable = true;
     pinksawtooth-scripts.enable = true;
   };
+  tools = {
+    detect-it-easy.enable = true;
+    pe-bear.enable = true;
+    capa.enable = true;
+    floss.enable = true;
+    yara.enable = true;
+    hayabusa.enable = true;
+  };
 };
 ~~~
 
@@ -58,6 +77,10 @@ The following are also available:
 
 flare-emu is a library, not a Ghidra toolbar plugin. Import it from a PyGhidra script. The Ghidra backend needs an active Ghidra script context.
 
+## Standalone usage
+
+After Home Manager activation, use die / diec, PE-bear, capa, floss, yara / yarac, and hayabusa as usual. Each tool is also available as a separate flake package, e.g. `nix run .#capa -- --version`. Hayabusa includes the release's rules and configuration next to the binary. The Nix store is immutable: update detection rules by upgrading the package, not by running update-rules against the packaged rule directory. Use your own writable rule directory for custom rules.
+
 ## Build / verification
 
 From a local checkout with Nix and flakes enabled:
@@ -68,7 +91,7 @@ nix flake check
 nix run .#ghidra
 ~~~
 
-Other package outputs are flare-emu, pinksawtooth-scripts and capa-explorer. The integration check verifies the assembled modules, Python imports, matching capa rules and hash database, and headless Ghidra JVM startup. GUI behavior and individual script behavior should additionally be checked manually with a benign test binary.
+Other package outputs include flare-emu, pinksawtooth-scripts, capa-explorer, and each standalone tool. A standalone integration check validates CLI execution, the Hayabusa profile command and a benign YARA rule match. The integration check verifies the assembled modules, Python imports, matching capa rules and hash database, and headless Ghidra JVM startup. GUI behavior and individual script behavior should additionally be checked manually with a benign test binary.
 
 The source inputs are pinned to exact Git revisions in flake.nix and content hashes in flake.lock. Update dependencies intentionally, running the integration check before accepting an upgrade.
 

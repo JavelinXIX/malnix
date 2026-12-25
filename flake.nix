@@ -31,7 +31,7 @@
           default = p.mkGhidra { };
           ghidra = p.mkGhidra { };
           inherit (p) flare-emu pinksawtooth-scripts capa-explorer;
-        });
+        } // p.tools);
 
       # Home Manager consumes only a module, not a second OS configuration.
       homeManagerModules.default = import ./modules/home-manager.nix {
@@ -47,6 +47,7 @@
             inherit pkgs;
             ghidra = p.mkGhidra { };
           };
+          tools = import ./checks/tools.nix { inherit pkgs; inherit (p) tools; };
         });
 
       formatter = forSystems (system: nixpkgs.legacyPackages.${system}.nixfmt);
