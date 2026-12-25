@@ -1,0 +1,39 @@
+name: Nix CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nix-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  integration:
+    name: Build and test Malnix (x86_64-linux)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Install Nix
+        uses: cachix/install-nix-action@3dc140bfc76c49fbd4dd958429132e3746bcb086 # v31
+        with:
+          extra_nix_config: |
+            experimental-features = nix-command flakes
+      - name: Resolve pinned flake inputs
+        run: |
+          nix flake lock
+          git add flake.lock
+          cat flake.lock
+      - name: Evaluate flake
+        run: nix flake check --no-build --show-trace
+      - name: Build and run integration checks
+        run: nix flake check --print-build-logs --show-trace
