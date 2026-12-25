@@ -31,11 +31,13 @@ jobs:
       - name: Resolve pinned flake inputs
         run: |
           nix flake lock
-          git diff --exit-code -- flake.lock
           cat flake.lock
+          git diff --exit-code -- flake.lock
       - name: Evaluate flake
         run: nix flake check --no-build --show-trace
       - name: Evaluate Home Manager module
         run: nix eval --impure --json --show-trace --file checks/home-manager.nix
       - name: Build and run integration checks
-        run: nix flake check --print-build-logs --show-trace
+        run: nix build .#checks.x86_64-linux.integration .#checks.x86_64-linux.tools --print-build-logs --show-trace
+      - name: Build and run Sogen checks
+        run: nix build .#checks.x86_64-linux.sogen --print-build-logs --show-trace

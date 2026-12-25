@@ -18,7 +18,7 @@ let
     ];
   };
   enabled = mkConfig { };
-  names = [ "detect-it-easy" "pe-bear" "capa" "floss" "yara" "hayabusa" ];
+  names = [ "detect-it-easy" "pe-bear" "capa" "floss" "yara" "hayabusa" "sogen" "sogen-python" ];
   disabled = mkConfig {
     programs.malnix.ghidra.enable = false;
     programs.malnix.tools = pkgs.lib.genAttrs names (_: { enable = false; });

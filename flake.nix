@@ -4,6 +4,8 @@
   inputs = {
     # Known Ghidra 12.2 package set. Update deliberately alongside the checks.
     nixpkgs.url = "github:NixOS/nixpkgs/a70507a5bf7d2cf17e49402ec3da4471a4d2867d";
+    # Legacy interpreter required by Sogen’s upstream CPython 3.10 wheel.
+    nixpkgs-sogen.url = "github:NixOS/nixpkgs/b6018f87da91d19d0ab4cf979885689b469cdd41";
     flare-emu-src = {
       url = "github:JavelinXIX/flare-emu/1d24316e69ce189734c9e7ad2de6df0072f6dc82";
       flake = false;
@@ -20,6 +22,7 @@
       forSystems = nixpkgs.lib.genAttrs systems;
       mkPackages = system: import ./packages {
         pkgs = nixpkgs.legacyPackages.${system};
+        legacyPkgs = inputs.nixpkgs-sogen.legacyPackages.${system};
         flareEmuSrc = inputs.flare-emu-src;
         pinksawtoothSrc = inputs.pinksawtooth-src;
       };
@@ -31,12 +34,15 @@
           default = p.mkGhidra { };
           ghidra = p.mkGhidra { };
           inherit (p) flare-emu pinksawtooth-scripts capa-explorer;
+          sogen-python = p.mkSogenPython { };
         } // p.tools);
 
       # Home Manager consumes only a module, not a second OS configuration.
       homeManagerModules.default = import ./modules/home-manager.nix {
         inherit systems mkPackages;
       };
+
+      lib.mkSogenEmu = system: src: (mkPackages system).mkSogenPython { inherit src; };
 
       checks = forSystems (system:
         let
@@ -47,6 +53,7 @@
             inherit pkgs;
             ghidra = p.mkGhidra { };
           };
+          sogen = import ./checks/sogen.nix { inherit pkgs; inherit (p.tools) sogen; pythonEnv = p.mkSogenPython { }; };
           tools = import ./checks/tools.nix { inherit pkgs; inherit (p) tools; };
         });
 
