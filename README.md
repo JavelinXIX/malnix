@@ -63,7 +63,6 @@ flare-emu is a library, not a Ghidra toolbar plugin. Import it from a PyGhidra s
 From a local checkout with Nix and flakes enabled:
 
 ~~~sh
-nix flake lock
 nix build .#ghidra
 nix flake check
 nix run .#ghidra
@@ -71,8 +70,8 @@ nix run .#ghidra
 
 Other package outputs are flare-emu, pinksawtooth-scripts and capa-explorer. The integration check verifies the assembled modules, Python imports, matching capa rules and hash database, and headless Ghidra JVM startup. GUI behavior and individual script behavior should additionally be checked manually with a benign test binary.
 
-The source inputs are pinned to exact Git revisions in flake.nix; commit the generated flake.lock after the first successful evaluation. Update dependencies intentionally, running the integration check before accepting an upgrade.
+The source inputs are pinned to exact Git revisions in flake.nix and content hashes in flake.lock. Update dependencies intentionally, running the integration check before accepting an upgrade.
 
 ## Status
 
-Initial implementation; build and GUI smoke testing are still required.
+GitHub Actions verifies Flake evaluation, Home Manager module evaluation, builds the bundle and executes the headless integration check. The first [integration run](https://github.com/JavelinXIX/malnix/actions/runs/51798598286) passed. GUI smoke testing and individual script functionality still require manual verification.
