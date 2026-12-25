@@ -9,13 +9,12 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: nix-ci-${{ github.ref }}
-  cancel-in-progress: false
-
 jobs:
   integration:
     name: Build and test Malnix (x86_64-linux)
+    concurrency:
+      group: nix-ci-tools-${{ github.ref }}
+      cancel-in-progress: true
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -43,6 +42,9 @@ jobs:
 
   sogen:
     name: Experimental Sogen (${{ matrix.check }})
+    concurrency:
+      group: nix-ci-${{ matrix.check }}-${{ github.ref }}
+      cancel-in-progress: true
     runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy:

@@ -19,7 +19,8 @@ let
       map pkgs.lib.getLib (with legacyPkgs; [
         openxr-loader vulkan-loader dbus udev liburing libglvnd
         alsa-lib libjack2 pipewire libpulseaudio sndio
-        libXtst libXScrnSaver libXrandr libXfixes libXi libXcursor libXext libX11
+        xorg.libXtst xorg.libXScrnSaver xorg.libXrandr xorg.libXfixes
+        xorg.libXi xorg.libXcursor xorg.libXext xorg.libX11
         libdrm libdecor libxkbcommon wayland
       ])
     );
