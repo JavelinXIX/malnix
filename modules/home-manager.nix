@@ -29,8 +29,8 @@ in
       capa.enable = defaultOn "Install the standalone capa CLI.";
       floss.enable = defaultOn "Install FLARE FLOSS.";
       yara.enable = defaultOn "Install YARA and yarac.";
-      sogen.enable = defaultOn "Install the upstream Sogen analyzer CLI.";
-      sogen-python.enable = defaultOn "Install Sogen's separate CPython 3.10 and PyGhidra runtime.";
+      sogen.enable = lib.mkEnableOption "the experimental upstream Sogen analyzer CLI";
+      sogen-python.enable = lib.mkEnableOption "the experimental Sogen CPython 3.10/PyGhidra runtime";
       sogen-emu = {
         enable = lib.mkEnableOption "the private JavelinXIX/sogen-emu helper";
         source = lib.mkOption {

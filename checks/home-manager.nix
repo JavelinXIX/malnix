@@ -18,7 +18,11 @@ let
     ];
   };
   enabled = mkConfig { };
-  names = [ "detect-it-easy" "pe-bear" "capa" "floss" "yara" "hayabusa" "sogen" "sogen-python" ];
+  names = [ "detect-it-easy" "pe-bear" "capa" "floss" "yara" "hayabusa" ];
+  optional = [ "sogen" "sogen-python" ];
+  withSogen = mkConfig {
+    programs.malnix.tools = pkgs.lib.genAttrs optional (_: { enable = true; });
+  };
   disabled = mkConfig {
     programs.malnix.ghidra.enable = false;
     programs.malnix.tools = pkgs.lib.genAttrs names (_: { enable = false; });
@@ -34,6 +38,8 @@ assert hasMalnix enabled;
 assert !(hasMalnix disabled);
 assert builtins.all (hasTool enabled) names;
 assert !(builtins.any (hasTool disabled) names);
+assert !(builtins.any (hasTool enabled) optional);
+assert builtins.all (hasTool withSogen) optional;
 {
   enabled = enabled.activationPackage.drvPath;
   disabled = disabled.activationPackage.drvPath;

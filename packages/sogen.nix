@@ -10,6 +10,7 @@ pkgs.clangStdenv.mkDerivation {
   };
   nativeBuildInputs = with pkgs; [ cmake ninja python3 pkg-config git perl ];
   cmakeFlags = [
+    "-DSOGEN_BUILD_ID=6c397de19cb6710ff9d6677d239aed55a8865be1"
     "-DSOGEN_BUILD_TOOLS=ON"
     "-DSOGEN_BUILD_STATIC=ON"
     "-DSOGEN_ENABLE_PYTHON_BINDINGS=OFF"

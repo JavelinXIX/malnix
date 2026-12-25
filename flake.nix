@@ -5,7 +5,7 @@
     # Known Ghidra 12.2 package set. Update deliberately alongside the checks.
     nixpkgs.url = "github:NixOS/nixpkgs/a70507a5bf7d2cf17e49402ec3da4471a4d2867d";
     # Legacy interpreter required by Sogen’s upstream CPython 3.10 wheel.
-    nixpkgs-sogen.url = "github:NixOS/nixpkgs/b6018f87da91d19d0ab4cf979885689b469cdd41";
+    nixpkgs-sogen.url = "github:NixOS/nixpkgs/687f05a9184cad4eaf905c48b63649e3a86f5433";
     flare-emu-src = {
       url = "github:JavelinXIX/flare-emu/1d24316e69ce189734c9e7ad2de6df0072f6dc82";
       flake = false;
@@ -53,7 +53,8 @@
             inherit pkgs;
             ghidra = p.mkGhidra { };
           };
-          sogen = import ./checks/sogen.nix { inherit pkgs; inherit (p.tools) sogen; pythonEnv = p.mkSogenPython { }; };
+          sogen-cli = (import ./checks/sogen.nix { inherit pkgs; inherit (p.tools) sogen; pythonEnv = p.mkSogenPython { }; }).cli;
+          sogen-python = (import ./checks/sogen.nix { inherit pkgs; inherit (p.tools) sogen; pythonEnv = p.mkSogenPython { }; }).python;
           tools = import ./checks/tools.nix { inherit pkgs; inherit (p) tools; };
         });
 

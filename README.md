@@ -10,7 +10,7 @@ A declarative malware analysis environment powered by Nix and Home Manager.
 - [Mandiant capa explorer](https://github.com/mandiant/capa/tree/master/capa/ghidra/plugin) and version-matched rules
 - [pinksawtooth/ghidra_scripts](https://github.com/pinksawtooth/ghidra_scripts), including FindCrypt, FLIRT support, structure typing and the bundled API hash database
 
-Standalone tools (all enabled by default):
+Standalone tools (Sogen components are experimental and opt-in):
 
 | Tool | Package output | Source |
 | --- | --- | --- |
@@ -44,7 +44,7 @@ In the modules list of your existing Home Manager configuration:
 }
 ~~~
 
-Ensure the module has access to the flake inputs (for example, via extraSpecialArgs). The module uses Malnix's pinned Nixpkgs rather than requiring the host to use an identical revision. Remove any separately installed Ghidra package from home.packages to avoid conflicting launchers. All initial components default to enabled; to disable any of them:
+Ensure the module has access to the flake inputs (for example, via extraSpecialArgs). The module uses Malnix's pinned Nixpkgs rather than requiring the host to use an identical revision. Remove any separately installed Ghidra package from home.packages to avoid conflicting launchers. The established components default to enabled. The experimental Sogen components are opt-in pending CI validation; customize the selection as follows:
 
 ~~~nix
 programs.malnix = {
@@ -121,7 +121,7 @@ nix run .#ghidra
 
 Other package outputs include flare-emu, pinksawtooth-scripts, capa-explorer, and each standalone tool. A standalone integration check validates CLI execution, the Hayabusa profile command and a benign YARA rule match. The integration check verifies the assembled modules, Python imports, matching capa rules and hash database, and headless Ghidra JVM startup. GUI behavior and individual script behavior should additionally be checked manually with a benign test binary.
 
-The Sogen integration check builds the CLI, checks its help output and exercises the separate Python/JVM runtime. The private helper's unit tests run at package build time when its source is supplied; the default CI does not fetch private source.
+Separate experimental Sogen integration checks build the CLI, check its help output and exercise the Python/JVM runtime. The private helper's unit tests run at package build time when its source is supplied. The default CI does not fetch private source. To test the helper in Actions, define a read-only repository secret named `SOGEN_EMU_READ_TOKEN` scoped to the helper repository and manually dispatch Nix CI.
 
 The source inputs are pinned to exact Git revisions in flake.nix and content hashes in flake.lock. Update dependencies intentionally, running the integration check before accepting an upgrade.
 

@@ -54,7 +54,7 @@ let
     pythonImportsCheck = [ "sogen_emu" ];
   };
   env = python.withPackages (_: [ sogen jpype pyghidra ] ++ pkgs.lib.optional (src != null) helper);
-  javaHome = pkgs.openjdk25.home or "${pkgs.openjdk25}/lib/openjdk";
+  javaHome = legacyPkgs.openjdk25.home or "${legacyPkgs.openjdk25}/lib/openjdk";
 in
 pkgs.runCommand (if src == null then "malnix-sogen-python" else "malnix-sogen-emu") {
   nativeBuildInputs = [ pkgs.makeWrapper ];
@@ -64,7 +64,7 @@ pkgs.runCommand (if src == null then "malnix-sogen-python" else "malnix-sogen-em
   makeWrapper ${env}/bin/python "$out/bin/malnix-sogen-python" \
     --set GHIDRA_INSTALL_DIR "${ghidra}/lib/ghidra" \
     --set JAVA_HOME_OVERRIDE "${javaHome}" \
-    --prefix PATH : "${pkgs.openjdk25}/bin"
+    --prefix PATH : "${legacyPkgs.openjdk25}/bin"
   makeWrapper "$out/bin/malnix-sogen-python" "$out/bin/malnix-sogen-pyghidra" \
     --add-flags "-m pyghidra"
 ''
