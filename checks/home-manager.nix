@@ -18,7 +18,7 @@ let
     ];
   };
   enabled = mkConfig { };
-  names = [ "detect-it-easy" "pe-bear" "capa" "floss" "yara" "hayabusa" "fakenet-ng" ];
+  names = [ "detect-it-easy" "pe-bear" "capa" "floss" "yara" "hayabusa" "fakenet-ng" "uv" ];
   optional = [ "sogen" ];
   withSogen = mkConfig {
     programs.malnix.tools = pkgs.lib.genAttrs optional (_: { enable = true; });

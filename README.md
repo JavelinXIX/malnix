@@ -19,6 +19,7 @@ Standalone tools (Sogen is experimental and opt-in):
 | capa | capa | Nixpkgs |
 | FakeNet-NG | fakenet-ng | Mandiant 3.5 (Linux source, NetfilterQueue) |
 | FLOSS | floss | Nixpkgs (flare-floss) |
+| uv / uvx | uv | Nixpkgs (project Python environments) |
 | YARA | yara | Nixpkgs |
 | Sogen analyzer | sogen | Upstream pinned source distribution, headless build |
 | Hayabusa | hayabusa | Yamato Security's pinned Linux MUSL release (not the unrelated Nixpkgs package) |
@@ -62,6 +63,7 @@ programs.malnix = {
     capa.enable = true;
     fakenet-ng.enable = true;
     floss.enable = true;
+    uv.enable = true;
     yara.enable = true;
     hayabusa.enable = true;
     sogen.enable = true;
@@ -85,6 +87,21 @@ flare-emu is a library, not a Ghidra toolbar plugin. Import it from a PyGhidra s
 
 After Home Manager activation, use die / diec, PE-bear, capa, floss, yara / yarac, and hayabusa as usual. Each tool is also available as a separate flake package, e.g. `nix run .#capa -- --version`. Hayabusa includes the release's rules and configuration next to the binary. The Nix store is immutable: update detection rules by upgrading the package, not by running update-rules against the packaged rule directory. Use your own writable rule directory for custom rules.
 
+## Python analysis projects
+
+`uv` and `uvx` are enabled by default. Malnix's packaged tools and Ghidra's Python environment remain managed by Nix; use uv for separate analysis projects and their lockfiles.
+
+Use a Nix-provided Python interpreter (enter a shell with `nix shell nixpkgs#python3` if your existing environment has none). For example:
+
+~~~sh
+uv init
+uv venv --python python3 --no-python-downloads
+uv add pefile
+uv run --locked python -c 'import pefile'
+~~~
+
+Commit `pyproject.toml` and `uv.lock`, not the virtual environment. On NixOS, some third-party binary wheels require additional native libraries in a Nix development shell; no global loader or system Python settings are changed by Malnix. For Ghidra-specific scripts, continue to use `malnix-python` or PyGhidra.
+
 ## FakeNet-NG
 
 `fakenet` (also `fakenet-ng`) is Mandiant FakeNet-NG 3.5, packaged for Linux with NetfilterQueue, iptables and the upstream listeners/configuration. It is installed by default, but no service, firewall rule or privilege escalation is enabled automatically.
@@ -107,7 +124,7 @@ nix flake check
 nix run .#ghidra
 ~~~
 
-Other package outputs include flare-emu, pinksawtooth-scripts, capa-explorer, and each standalone tool. A standalone integration check validates CLI execution, the Hayabusa profile command, FakeNet-NG CLI and a benign YARA rule match. FakeNet-NG's package also checks default configuration loading, Linux imports and TLS certificate generation without modifying host networking. The integration check verifies the assembled modules, Python imports, matching capa rules and hash database, and headless Ghidra JVM startup. GUI behavior and individual script behavior should additionally be checked manually with a benign test binary.
+Other package outputs include flare-emu, pinksawtooth-scripts, capa-explorer, and each standalone tool. A standalone integration check validates CLI execution, the Hayabusa profile command, FakeNet-NG CLI, uv offline virtual environment creation and a benign YARA rule match. FakeNet-NG's package also checks default configuration loading, Linux imports and TLS certificate generation without modifying host networking. The integration check verifies the assembled modules, Python imports, matching capa rules and hash database, and headless Ghidra JVM startup. GUI behavior and individual script behavior should additionally be checked manually with a benign test binary.
 
 A separate experimental Sogen integration check builds the CLI and checks its help output.
 

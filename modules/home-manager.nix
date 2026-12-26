@@ -29,6 +29,7 @@ in
       capa.enable = defaultOn "Install the standalone capa CLI.";
       fakenet-ng.enable = defaultOn "Install Mandiant FakeNet-NG for isolated network analysis.";
       floss.enable = defaultOn "Install FLARE FLOSS.";
+      uv.enable = defaultOn "Install uv and uvx for per-project Python analysis environments.";
       yara.enable = defaultOn "Install YARA and yarac.";
       sogen.enable = lib.mkEnableOption "the experimental upstream Sogen analyzer CLI";
       hayabusa.enable = defaultOn "Install Yamato Security Hayabusa with release rules.";

@@ -20,6 +20,12 @@ pkgs.runCommand "malnix-tools-integration" { } ''
   ${tools.hayabusa}/bin/hayabusa list-profiles
   ${tools.fakenet-ng}/bin/fakenet --help
 
+  # uv uses a Nix-provided interpreter; verify an offline, independent venv.
+  ${tools.uv}/bin/uv --version
+  ${tools.uv}/bin/uvx --version
+  ${tools.uv}/bin/uv venv --offline --no-python-downloads --python ${pkgs.python3}/bin/python3 "$TMPDIR/uv-test"
+  "$TMPDIR/uv-test/bin/python" -c 'import sys; assert sys.prefix != sys.base_prefix; print("uv virtual environment OK")'
+
   # Exercise the genuine YARA scanner on a harmless fixture.
   printf '%s\n' 'MALNIX_TEST_MARKER' > sample.txt
   cat > sample.yar <<'EOF'
