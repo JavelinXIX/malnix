@@ -89,7 +89,7 @@ After Home Manager activation, use die / diec, PE-bear, capa, floss, yara / yara
 
 `fakenet` (also `fakenet-ng`) is Mandiant FakeNet-NG 3.5, packaged for Linux with NetfilterQueue, iptables and the upstream listeners/configuration. It is installed by default, but no service, firewall rule or privilege escalation is enabled automatically.
 
-Check the CLI using `fakenet --help` or `nix run .#fakenet-ng -- --help`. For packet diversion, use a dedicated isolated analysis VM and an explicit configuration/mode appropriate to its network. Running the diverter normally requires root or the applicable network capabilities and may alter iptables rules; do not run it on a regular workstation or an exposed network. Linux supports fewer modes/features than Windows. Generated TLS certificates are written to a unique writable temporary directory; do not edit the packaged defaults in the Nix store. Use a separate writable config with `-c` for customization.
+Check the CLI using `fakenet --help` or `nix run .#fakenet-ng -- --help`. For packet diversion, use a dedicated isolated analysis VM and an explicit configuration/mode appropriate to its network. Running the diverter normally requires root or the applicable network capabilities and may alter iptables rules (the upstream default also flushes rules); do not run it on a regular workstation or an exposed network. Linux supports fewer modes/features than Windows. Generated TLS certificates are written to a unique writable temporary directory; do not edit the packaged defaults in the Nix store. Use a separate writable config with `-c` for customization.
 
 ## Sogen
 

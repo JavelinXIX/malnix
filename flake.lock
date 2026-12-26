@@ -1,5 +1,22 @@
 {
   "nodes": {
+    "fakenet-src": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1744212132,
+        "narHash": "sha256-kzO28mvUSAYrxB1jp3lABOb5h0qcRYG3LlHhSRZwEPQ=",
+        "owner": "mandiant",
+        "repo": "flare-fakenet-ng",
+        "rev": "82c01b00f8da2f29fc4ae77c6f5546bb26dd8904",
+        "type": "github"
+      },
+      "original": {
+        "owner": "mandiant",
+        "repo": "flare-fakenet-ng",
+        "rev": "82c01b00f8da2f29fc4ae77c6f5546bb26dd8904",
+        "type": "github"
+      }
+    },
     "flare-emu-src": {
       "flake": false,
       "locked": {
@@ -52,6 +69,7 @@
     },
     "root": {
       "inputs": {
+        "fakenet-src": "fakenet-src",
         "flare-emu-src": "flare-emu-src",
         "nixpkgs": "nixpkgs",
         "pinksawtooth-src": "pinksawtooth-src"
