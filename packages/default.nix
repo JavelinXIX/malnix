@@ -1,4 +1,4 @@
-{ pkgs, flareEmuSrc, pinksawtoothSrc }:
+{ pkgs, flareEmuSrc, pinksawtoothSrc, fakenetSrc }:
 
 let
   inherit (pkgs) lib;
@@ -85,5 +85,5 @@ let
 in
 {
   inherit mkGhidra flare-emu pinksawtooth-scripts capa-explorer;
-  tools = import ./tools.nix { inherit pkgs; };
+  tools = import ./tools.nix { inherit pkgs fakenetSrc; };
 }

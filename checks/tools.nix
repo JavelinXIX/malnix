@@ -18,6 +18,7 @@ pkgs.runCommand "malnix-tools-integration" { } ''
   ${tools.floss}/bin/floss --version
   ${tools.yara}/bin/yara --version
   ${tools.hayabusa}/bin/hayabusa list-profiles
+  ${tools.fakenet-ng}/bin/fakenet --help
 
   # Exercise the genuine YARA scanner on a harmless fixture.
   printf '%s\n' 'MALNIX_TEST_MARKER' > sample.txt

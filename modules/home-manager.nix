@@ -27,6 +27,7 @@ in
       detect-it-easy.enable = defaultOn "Install Detect It Easy (GUI and CLI).";
       pe-bear.enable = defaultOn "Install PE-bear.";
       capa.enable = defaultOn "Install the standalone capa CLI.";
+      fakenet-ng.enable = defaultOn "Install Mandiant FakeNet-NG for isolated network analysis.";
       floss.enable = defaultOn "Install FLARE FLOSS.";
       yara.enable = defaultOn "Install YARA and yarac.";
       sogen.enable = lib.mkEnableOption "the experimental upstream Sogen analyzer CLI";

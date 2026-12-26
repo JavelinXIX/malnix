@@ -8,6 +8,10 @@
       url = "github:JavelinXIX/flare-emu/1d24316e69ce189734c9e7ad2de6df0072f6dc82";
       flake = false;
     };
+    fakenet-src = {
+      url = "github:mandiant/flare-fakenet-ng/82c01b00f8da2f29fc4ae77c6f5546bb26dd8904";
+      flake = false;
+    };
     pinksawtooth-src = {
       url = "github:pinksawtooth/ghidra_scripts/bd381fbe57509a2498101dc4d6a236b2b159fa46";
       flake = false;
@@ -20,6 +24,7 @@
       forSystems = nixpkgs.lib.genAttrs systems;
       mkPackages = system: import ./packages {
         pkgs = nixpkgs.legacyPackages.${system};
+        fakenetSrc = inputs.fakenet-src;
         flareEmuSrc = inputs.flare-emu-src;
         pinksawtoothSrc = inputs.pinksawtooth-src;
       };

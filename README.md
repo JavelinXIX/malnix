@@ -17,6 +17,7 @@ Standalone tools (Sogen is experimental and opt-in):
 | Detect It Easy | detect-it-easy | Nixpkgs |
 | PE-bear | pe-bear | Nixpkgs |
 | capa | capa | Nixpkgs |
+| FakeNet-NG | fakenet-ng | Mandiant 3.5 (Linux source, NetfilterQueue) |
 | FLOSS | floss | Nixpkgs (flare-floss) |
 | YARA | yara | Nixpkgs |
 | Sogen analyzer | sogen | Upstream pinned source distribution, headless build |
@@ -59,6 +60,7 @@ programs.malnix = {
     detect-it-easy.enable = true;
     pe-bear.enable = true;
     capa.enable = true;
+    fakenet-ng.enable = true;
     floss.enable = true;
     yara.enable = true;
     hayabusa.enable = true;
@@ -83,6 +85,12 @@ flare-emu is a library, not a Ghidra toolbar plugin. Import it from a PyGhidra s
 
 After Home Manager activation, use die / diec, PE-bear, capa, floss, yara / yarac, and hayabusa as usual. Each tool is also available as a separate flake package, e.g. `nix run .#capa -- --version`. Hayabusa includes the release's rules and configuration next to the binary. The Nix store is immutable: update detection rules by upgrading the package, not by running update-rules against the packaged rule directory. Use your own writable rule directory for custom rules.
 
+## FakeNet-NG
+
+`fakenet` (also `fakenet-ng`) is Mandiant FakeNet-NG 3.5, packaged for Linux with NetfilterQueue, iptables and the upstream listeners/configuration. It is installed by default, but no service, firewall rule or privilege escalation is enabled automatically.
+
+Check the CLI using `fakenet --help` or `nix run .#fakenet-ng -- --help`. For packet diversion, use a dedicated isolated analysis VM and an explicit configuration/mode appropriate to its network. Running the diverter normally requires root or the applicable network capabilities and may alter iptables rules; do not run it on a regular workstation or an exposed network. Linux supports fewer modes/features than Windows. Generated TLS certificates are written to a unique writable temporary directory; do not edit the packaged defaults in the Nix store. Use a separate writable config with `-c` for customization.
+
 ## Sogen
 
 `sogen` / `sogen-analyzer` are the [upstream standalone analyzer CLI](https://github.com/momo5502/sogen). The headless build uses Unicorn; optional Rust, SDL and symbol support are disabled. Enable it with `programs.malnix.tools.sogen.enable = true;` or run `nix run .#sogen -- --help`.
@@ -99,7 +107,7 @@ nix flake check
 nix run .#ghidra
 ~~~
 
-Other package outputs include flare-emu, pinksawtooth-scripts, capa-explorer, and each standalone tool. A standalone integration check validates CLI execution, the Hayabusa profile command and a benign YARA rule match. The integration check verifies the assembled modules, Python imports, matching capa rules and hash database, and headless Ghidra JVM startup. GUI behavior and individual script behavior should additionally be checked manually with a benign test binary.
+Other package outputs include flare-emu, pinksawtooth-scripts, capa-explorer, and each standalone tool. A standalone integration check validates CLI execution, the Hayabusa profile command, FakeNet-NG CLI and a benign YARA rule match. FakeNet-NG's package also checks default configuration loading, Linux imports and TLS certificate generation without modifying host networking. The integration check verifies the assembled modules, Python imports, matching capa rules and hash database, and headless Ghidra JVM startup. GUI behavior and individual script behavior should additionally be checked manually with a benign test binary.
 
 A separate experimental Sogen integration check builds the CLI and checks its help output.
 
