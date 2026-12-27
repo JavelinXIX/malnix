@@ -7,6 +7,11 @@ let
   system = pkgs.stdenv.hostPlatform.system;
   supported = builtins.elem system systems;
   packages = mkPackages system;
+  applyWallpaper = pkgs.writeShellApplication {
+    name = "malnix-xfce-wallpaper";
+    runtimeInputs = [ pkgs.xfce.xfconf pkgs.xorg.xrandr pkgs.gawk pkgs.coreutils ];
+    text = builtins.readFile ../scripts/xfce-wallpaper.sh;
+  };
   defaultOn = description: lib.mkOption {
     type = lib.types.bool;
     default = true;
@@ -16,6 +21,10 @@ in
 {
   options.programs.malnix = {
     enable = lib.mkEnableOption "the Malnix malware analysis environment";
+    wallpaper = {
+      enable = defaultOn "Install the Malnix wallpaper.";
+      xfce.enable = defaultOn "Apply the Malnix wallpaper at Xfce login.";
+    };
     ghidra = {
       enable = defaultOn "Install the Malnix PyGhidra-enabled Ghidra package.";
       ghidralib.enable = defaultOn "Install the Nixpkgs GhidraLib scripts.";
@@ -41,6 +50,22 @@ in
       assertion = supported;
       message = "Malnix currently supports x86_64-linux only.";
     }];
+
+    xdg.dataFile."malnix/wallpaper.png" = lib.mkIf cfg.wallpaper.enable {
+      source = ../assets/wallpaper.png;
+    };
+
+    xdg.configFile."autostart/malnix-wallpaper.desktop" =
+      lib.mkIf (cfg.wallpaper.enable && cfg.wallpaper.xfce.enable) {
+        text = ''
+          [Desktop Entry]
+          Type=Application
+          Name=Malnix Wallpaper
+          Exec=${applyWallpaper}/bin/malnix-xfce-wallpaper ${../assets/wallpaper.png}
+          OnlyShowIn=XFCE;
+          Terminal=false
+        '';
+      };
 
     home.packages = lib.optionals supported (
       lib.optional cfg.ghidra.enable (packages.mkGhidra {
