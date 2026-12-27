@@ -1,6 +1,6 @@
-# Malnix
+<h1 align="center"><img src="assets/logo.png" width="320" alt="Malnix — Inspect. Dissect. Understand."></h1>
 
-A declarative malware analysis environment powered by Nix and Home Manager.
+<p align="center">A declarative malware analysis environment powered by Nix and Home Manager.</p>
 
 ## Included tools
 
@@ -82,6 +82,20 @@ The following are also available:
 - ghidra-analyzeHeadless: Ghidra's standard Java headless launcher
 
 flare-emu is a library, not a Ghidra toolbar plugin. Import it from a PyGhidra script. The Ghidra backend needs an active Ghidra script context.
+
+## Wallpaper
+
+[![Malnix desktop wallpaper](assets/wallpaper.png)](assets/wallpaper.png)
+
+The official Malnix wallpaper (1672 × 941, approximately 16:9) is installed at `$XDG_DATA_HOME/malnix/wallpaper.png` (normally `~/.local/share/malnix/wallpaper.png`). In Xfce it is applied at each login to configured monitor/workspace backgrounds, with zoomed scaling. Other desktop environments can select the image manually.
+
+To keep the image installed but manage your own Xfce background, set:
+
+~~~nix
+programs.malnix.wallpaper.xfce.enable = false;
+~~~
+
+To skip installing and applying the wallpaper entirely, set `programs.malnix.wallpaper.enable = false;`. Disabling automatic application does not restore the previous wallpaper.
 
 ## Standalone usage
 
