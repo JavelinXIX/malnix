@@ -32,6 +32,7 @@ in
       uv.enable = defaultOn "Install uv and uvx for per-project Python analysis environments.";
       yara.enable = defaultOn "Install YARA and yarac.";
       sogen.enable = lib.mkEnableOption "the experimental upstream Sogen analyzer CLI";
+      sogen-dbg.enable = lib.mkEnableOption "the experimental Sogen debugger (GUI and JSONL CLI, with bundled native analyzer)";
       hayabusa.enable = defaultOn "Install Yamato Security Hayabusa with release rules.";
     };
   };
