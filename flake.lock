@@ -72,7 +72,25 @@
         "fakenet-src": "fakenet-src",
         "flare-emu-src": "flare-emu-src",
         "nixpkgs": "nixpkgs",
-        "pinksawtooth-src": "pinksawtooth-src"
+        "pinksawtooth-src": "pinksawtooth-src",
+        "sogen-dbg-src": "sogen-dbg-src"
+      }
+    },
+    "sogen-dbg-src": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1798282137,
+        "narHash": "sha256-cDpisV9HafjiuoJ5LYVoRjB/+9h/gl0cWbbC9xaXWA0=",
+        "owner": "JavelinXIX",
+        "repo": "sogen-dbg",
+        "rev": "10d7b67772e11643061749221e81597ba11f681e",
+        "type": "github"
+      },
+      "original": {
+        "owner": "JavelinXIX",
+        "repo": "sogen-dbg",
+        "rev": "10d7b67772e11643061749221e81597ba11f681e",
+        "type": "github"
       }
     }
   },

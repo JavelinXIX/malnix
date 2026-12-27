@@ -19,7 +19,10 @@ let
   };
   enabled = mkConfig { };
   names = [ "detect-it-easy" "pe-bear" "capa" "floss" "yara" "hayabusa" "fakenet-ng" "uv" ];
-  optional = [ "sogen" ];
+  optional = [ "sogen" "sogen-dbg" ];
+  withDebuggerOnly = mkConfig {
+    programs.malnix.tools.sogen-dbg.enable = true;
+  };
   withSogen = mkConfig {
     programs.malnix.tools = pkgs.lib.genAttrs optional (_: { enable = true; });
   };
@@ -40,6 +43,8 @@ assert builtins.all (hasTool enabled) names;
 assert !(builtins.any (hasTool disabled) names);
 assert !(builtins.any (hasTool enabled) optional);
 assert builtins.all (hasTool withSogen) optional;
+assert hasTool withDebuggerOnly "sogen-dbg";
+assert !(hasTool withDebuggerOnly "sogen");
 {
   enabled = enabled.activationPackage.drvPath;
   disabled = disabled.activationPackage.drvPath;

@@ -12,6 +12,10 @@
       url = "github:mandiant/flare-fakenet-ng/82c01b00f8da2f29fc4ae77c6f5546bb26dd8904";
       flake = false;
     };
+    sogen-dbg-src = {
+      url = "github:JavelinXIX/sogen-dbg/10d7b67772e11643061749221e81597ba11f681e";
+      flake = false;
+    };
     pinksawtooth-src = {
       url = "github:pinksawtooth/ghidra_scripts/bd381fbe57509a2498101dc4d6a236b2b159fa46";
       flake = false;
@@ -27,6 +31,7 @@
         fakenetSrc = inputs.fakenet-src;
         flareEmuSrc = inputs.flare-emu-src;
         pinksawtoothSrc = inputs.pinksawtooth-src;
+        sogenDbgSrc = inputs.sogen-dbg-src;
       };
     in
     {
@@ -53,6 +58,10 @@
             ghidra = p.mkGhidra { };
           };
           sogen-cli = import ./checks/sogen.nix { inherit pkgs; inherit (p.tools) sogen; };
+          sogen-dbg = import ./checks/sogen-dbg.nix {
+            inherit pkgs;
+            inherit (p.tools) sogen-dbg;
+          };
           tools = import ./checks/tools.nix { inherit pkgs; inherit (p) tools; };
         });
 

@@ -10,7 +10,7 @@ A declarative malware analysis environment powered by Nix and Home Manager.
 - [Mandiant capa explorer](https://github.com/mandiant/capa/tree/master/capa/ghidra/plugin) and version-matched rules
 - [pinksawtooth/ghidra_scripts](https://github.com/pinksawtooth/ghidra_scripts), including FindCrypt, FLIRT support, structure typing and the bundled API hash database
 
-Standalone tools (Sogen is experimental and opt-in):
+Standalone tools (Sogen and Sogen debugger are experimental and opt-in):
 
 | Tool | Package output | Source |
 | --- | --- | --- |
@@ -22,6 +22,7 @@ Standalone tools (Sogen is experimental and opt-in):
 | uv / uvx | uv | Nixpkgs (project Python environments) |
 | YARA | yara | Nixpkgs |
 | Sogen analyzer | sogen | Upstream pinned source distribution, headless build |
+| Sogen debugger (GUI + JSONL CLI) | sogen-dbg | [JavelinXIX/sogen-dbg](https://github.com/JavelinXIX/sogen-dbg), pinned source |
 | Hayabusa | hayabusa | Yamato Security's pinned Linux MUSL release (not the unrelated Nixpkgs package) |
 
 **Only pinksawtooth's FindCrypt is included.** The separate Nixpkgs FindCrypt extension is intentionally not installed.
@@ -45,7 +46,7 @@ In the modules list of your existing Home Manager configuration:
 }
 ~~~
 
-Ensure the module has access to the flake inputs (for example, via extraSpecialArgs). The module uses Malnix's pinned Nixpkgs rather than requiring the host to use an identical revision. Remove any separately installed Ghidra package from home.packages to avoid conflicting launchers. The established components default to enabled. The experimental Sogen CLI is opt-in pending CI validation; customize the selection as follows:
+Ensure the module has access to the flake inputs (for example, via extraSpecialArgs). The module uses Malnix's pinned Nixpkgs rather than requiring the host to use an identical revision. Remove any separately installed Ghidra package from home.packages to avoid conflicting launchers. The established components default to enabled. The experimental Sogen CLI and debugger are opt-in; customize the selection as follows:
 
 ~~~nix
 programs.malnix = {
@@ -67,11 +68,12 @@ programs.malnix = {
     yara.enable = true;
     hayabusa.enable = true;
     sogen.enable = true;
+    sogen-dbg.enable = true;
   };
 };
 ~~~
 
-The GitHub repository is currently private; authenticate to access it. A local checkout is also supported with a path flake input.
+The GitHub repository is currently private; authenticate to access it and any private source inputs. A local checkout is also supported with a path flake input.
 
 After applying Home Manager, run ghidra or use its desktop launcher. Malnix starts the GUI through PyGhidra so the scripts access the shared Python environment. Use Window > Script Manager for findcrypt.py, ApplyFlirtSignatures.java, shellcode_hash_search.py, capa_explorer.py, and other scripts. capa explorer uses its packaged matching rules automatically (override MALNIX_CAPA_RULES to use your own). No separate FindCrypt plugin or manual pip installation is required.
 
@@ -114,6 +116,21 @@ Check the CLI using `fakenet --help` or `nix run .#fakenet-ng -- --help`. For pa
 
 Sogen requires a separately prepared guest emulation root; Windows system DLLs are not packaged. See the upstream documentation and use an isolated VM.
 
+## Sogen debugger
+
+Enable `programs.malnix.tools.sogen-dbg.enable = true;` to install both the Qt desktop app (`sogen-dbg`) and headless JSONL interface (`sogen-dbg-cli`). It uses Malnix's pinned native analyzer automatically, even if the standalone Sogen CLI option is off. The debugger's own source is pinned as a normal non-flake input. While the source repository is private, Nix needs authenticated read access; normal unauthenticated GitHub fetching will work once it is public.
+
+~~~sh
+sogen-dbg
+sogen-dbg-cli --describe
+# Or run without activating Home Manager:
+nix run .#sogen-dbg
+~~~
+
+The application supports x86 and x64 Windows user-mode debugging (host: x86_64 Linux). A separately prepared, disposable Sogen emulation root is still required; Windows DLLs are not bundled. Work in an isolated VM. You can choose a different analyzer explicitly in the GUI or with the CLI's `--analyzer` option.
+
+The package runs upstream offscreen Qt and simulated RSP tests, and a separate Nix check validates the installed GUI/CLI launchers, desktop entry and JSONL schema. Real x86/x64 emulation against Malnix's pinned engine requires additional live testing with a benign test PE and a prepared guest root.
+
 ## Build / verification
 
 From a local checkout with Nix and flakes enabled:
@@ -126,7 +143,7 @@ nix run .#ghidra
 
 Other package outputs include flare-emu, pinksawtooth-scripts, capa-explorer, and each standalone tool. A standalone integration check validates CLI execution, the Hayabusa profile command, FakeNet-NG CLI, uv offline virtual environment creation and a benign YARA rule match. FakeNet-NG's package also checks default configuration loading, Linux imports and TLS certificate generation without modifying host networking. The integration check verifies the assembled modules, Python imports, matching capa rules and hash database, and headless Ghidra JVM startup. GUI behavior and individual script behavior should additionally be checked manually with a benign test binary.
 
-A separate experimental Sogen integration check builds the CLI and checks its help output.
+Separate experimental Sogen checks build the native analyzer and debugger, run the debugger's upstream unit tests, and smoke-test the installed entry points.
 
 The source inputs are pinned to exact Git revisions in flake.nix and content hashes in flake.lock. Update dependencies intentionally, running the integration check before accepting an upgrade.
 
