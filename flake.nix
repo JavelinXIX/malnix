@@ -1,5 +1,5 @@
 {
-  description = "Malnix: declarative malware analysis environment for Home Manager";
+  description = "Malnix: reproducible malware analysis toolkit for Linux";
 
   inputs = {
     # Known Ghidra 12.2 package set. Update deliberately alongside the checks.
@@ -31,12 +31,29 @@
     in
     {
       packages = forSystems (system:
-        let p = mkPackages system;
-        in {
-          default = p.mkGhidra { };
+        let
+          pkgs = nixpkgs.legacyPackages.${system};
+          p = mkPackages system;
           ghidra = p.mkGhidra { };
+        in p.tools // {
+          inherit ghidra;
           inherit (p) flare-emu pinksawtooth-scripts capa-explorer;
-        } // p.tools);
+        } // import ./profiles { inherit pkgs ghidra; packages = p; });
+
+      # Preserve the previous default 'nix run' behavior while default
+      # 'nix profile install' now installs the full toolkit.
+      apps = forSystems (system: {
+        default = {
+          type = "app";
+          program = "${self.packages.${system}.ghidra}/bin/ghidra";
+          meta.description = "Launch Malnix Ghidra";
+        };
+      });
+
+      nixosModules.default = import ./modules/nixos.nix {
+        inherit systems;
+        packages = self.packages;
+      };
 
       # Home Manager consumes only a module, not a second OS configuration.
       homeManagerModules.default = import ./modules/home-manager.nix {
@@ -54,6 +71,10 @@
           };
           sogen-cli = import ./checks/sogen.nix { inherit pkgs; inherit (p.tools) sogen; };
           tools = import ./checks/tools.nix { inherit pkgs; inherit (p) tools; };
+          profiles = import ./checks/profiles.nix {
+            inherit pkgs;
+            inherit (self.packages.${system}) full cli;
+          };
         });
 
       formatter = forSystems (system: nixpkgs.legacyPackages.${system}.nixfmt);

@@ -2,7 +2,7 @@ name: Nix CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'feat/**']
   pull_request:
   workflow_dispatch:
 
@@ -36,6 +36,8 @@ jobs:
         run: nix flake check --no-build --show-trace
       - name: Evaluate Home Manager module
         run: nix eval --impure --json --show-trace --file checks/home-manager.nix
+      - name: Evaluate optional NixOS module
+        run: nix eval --impure --json --show-trace --file checks/nixos.nix
       - name: Build and run integration checks
         run: nix build .#checks.x86_64-linux.integration .#checks.x86_64-linux.tools --print-build-logs --show-trace
 
@@ -56,3 +58,26 @@ jobs:
           extra_nix_config: |
             experimental-features = nix-command flakes
       - run: nix build .#checks.x86_64-linux.sogen-cli --print-build-logs --show-trace --no-update-lock-file
+
+  profiles:
+    name: Install CLI and full profiles on Ubuntu
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: cachix/install-nix-action@3dc140bfc76c49fbd4dd958429132e3746bcb086 # v31
+        with:
+          extra_nix_config: |
+            experimental-features = nix-command flakes
+      - run: nix build .#checks.x86_64-linux.profiles --no-update-lock-file --print-build-logs --show-trace
+      - name: Install both profiles independently
+        run: |
+          nix profile install --profile "$RUNNER_TEMP/malnix-cli" .#cli
+          nix profile install --profile "$RUNNER_TEMP/malnix-full" .#full
+          "$RUNNER_TEMP/malnix-cli/bin/yara" --version
+          "$RUNNER_TEMP/malnix-full/bin/yara" --version
+          test -f "$RUNNER_TEMP/malnix-full/share/malnix/wallpaper.png"
+      - name: Enter an ephemeral CLI shell
+        run: nix shell .#cli --command hayabusa list-profiles

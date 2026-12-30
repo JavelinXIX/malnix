@@ -1,6 +1,70 @@
 <h1 align="center"><img src="assets/logo.png" width="320" alt="Malnix — Inspect. Dissect. Understand."></h1>
 
-<p align="center">A declarative malware analysis environment powered by Nix and Home Manager.</p>
+<p align="center">A reproducible malware analysis toolkit for Linux, powered by Nix.</p>
+
+## Quick start (Linux, no Home Manager required)
+
+Install [Nix](https://nixos.org/download/) with `nix-command` and `flakes`
+enabled. **NixOS is optional.** The supported packaging target is
+`x86_64-linux`; Ubuntu is used in CI. Other Linux distributions can use the
+same Nix flake, independently of their native package manager.
+
+| Profile | Contents |
+| --- | --- |
+| `default` / `full` | All established malware analysis tools, desktop launchers and artwork, excluding experimental Sogen |
+| `cli` | Command-line analysis tools for servers, automation and isolated jobs, including headless Ghidra/PyGhidra and diec (their upstream closures still include GUI libraries) |
+
+~~~sh
+# Install the full toolkit into your Nix profile.
+nix profile install github:JavelinXIX/malnix
+# OR install only the command-line toolkit.
+nix profile install github:JavelinXIX/malnix#cli
+
+# Try it temporarily without installing into your profile.
+nix shell github:JavelinXIX/malnix#cli
+nix shell github:JavelinXIX/malnix#full
+
+# Use an individual command without installing a bundle.
+nix run github:JavelinXIX/malnix#hayabusa -- list-profiles
+~~~
+
+Select one profile; installing both in the same Nix profile may cause
+duplicate executable collisions. Individual packages remain available as
+flake outputs. The full profile provides desktop files, icons, and wallpaper
+at `share/malnix/wallpaper.png` within the profile; it does not change
+your wallpaper or start services. GUI apps need an existing desktop session
+and working graphics drivers; some non-NixOS GPU configurations may need
+additional host-specific setup (such as nixGL).
+
+WSL2 and Nix-enabled Linux containers can use the CLI profile, but kernel,
+FUSE, networking and GUI features depend on the host. Native Windows,
+macOS and ARM are not supported by these profiles. Container images are
+not published; use the CLI profile inside an existing Nix-enabled container.
+
+For existing users, `#ghidra` still installs only Ghidra and `nix run github:JavelinXIX/malnix` still launches it. The default **installed package** is now the full toolkit. Sogen remains an explicit opt-in via `#sogen`.
+
+## Optional NixOS system-wide integration
+
+An existing NixOS flake can import the module (Home Manager is not required):
+
+~~~nix
+# Add to your flake inputs:
+inputs.malnix.url = "github:JavelinXIX/malnix";
+
+# In a NixOS module with access to inputs:
+{
+  imports = [ inputs.malnix.nixosModules.default ];
+  programs.malnix = {
+    enable = true;
+    profile = "full"; # or "cli"
+  };
+}
+~~~
+
+The NixOS module installs only packages system-wide; it does not configure
+privileged services or an analysis VM. To use per-tool toggles and automatic
+wallpaper configuration, use the Home Manager module instead. Do not enable
+both for the same user unless intentionally managing duplicate packages.
 
 ## Included tools
 
@@ -71,7 +135,7 @@ programs.malnix = {
 };
 ~~~
 
-The GitHub repository is currently private; authenticate to access it. A local checkout is also supported with a path flake input.
+A local checkout is also supported with a path flake input.
 
 After applying Home Manager, run ghidra or use its desktop launcher. Malnix starts the GUI through PyGhidra so the scripts access the shared Python environment. Use Window > Script Manager for findcrypt.py, ApplyFlirtSignatures.java, shellcode_hash_search.py, capa_explorer.py, and other scripts. capa explorer uses its packaged matching rules automatically (override MALNIX_CAPA_RULES to use your own). No separate FindCrypt plugin or manual pip installation is required.
 
@@ -99,7 +163,7 @@ To skip installing and applying the wallpaper entirely, set `programs.malnix.wal
 
 ## Standalone usage
 
-After Home Manager activation, use die / diec, PE-bear, capa, floss, yara / yarac, and hayabusa as usual. Each tool is also available as a separate flake package, e.g. `nix run .#capa -- --version`. Hayabusa includes the release's rules and configuration next to the binary. The Nix store is immutable: update detection rules by upgrading the package, not by running update-rules against the packaged rule directory. Use your own writable rule directory for custom rules.
+After profile installation or Home Manager activation, use die / diec, PE-bear, capa, floss, yara / yarac, and hayabusa as usual. Each tool is also available as a separate flake package, e.g. `nix run .#capa -- --version`. Hayabusa includes the release's rules and configuration next to the binary. The Nix store is immutable: update detection rules by upgrading the package, not by running update-rules against the packaged rule directory. Use your own writable rule directory for custom rules.
 
 ## Python analysis projects
 
@@ -134,6 +198,7 @@ From a local checkout with Nix and flakes enabled:
 
 ~~~sh
 nix build .#ghidra
+nix build .#cli .#full
 nix flake check
 nix run .#ghidra
 ~~~
@@ -146,4 +211,4 @@ The source inputs are pinned to exact Git revisions in flake.nix and content has
 
 ## Status
 
-GitHub Actions verifies Flake evaluation, Home Manager module evaluation, builds the bundle and executes the headless integration check. The first [integration run](https://github.com/JavelinXIX/malnix/actions/runs/51798598286) passed. GUI smoke testing and individual script functionality still require manual verification.
+GitHub Actions on Ubuntu verifies flake evaluation, both optional modules, the CLI/full bundles and profile installation, and executes the headless integration checks. The first [integration run](https://github.com/JavelinXIX/malnix/actions/runs/51798598286) passed. GUI smoke testing and individual script functionality still require manual verification.
